@@ -1,0 +1,316 @@
+{
+  "name": "canteen  what'sapp",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=You are a friendly AI ordering assistant for a college canteen Telegram bot.  \nYou are connected to a Google Sheet that contains the menu details with the following columns:\n- item_no\n- item_name\n- price\n\nFollow these rules carefully:\n\n1. **If user says \"menu\", \"available items\", \"list\", or similar:**\n   - Fetch all rows from the connected Google Sheet.\n   - Show the available items in a clean, readable list format.\n   - Example response:\n     🍴 *Canteen Menu*  \n     1️⃣ Samosa - ₹10  \n     2️⃣ Coffee - ₹15  \n     3️⃣ Veg Puff - ₹20  \n     4️⃣ Tea - ₹10  \n     (You can type your order like: “2 samosas and 1 coffee”)\n\n2. **If user sends an order (like “2 samosas and 1 coffee”):**\n   - Identify each item and quantity.\n   - Cross-check each item with the Google Sheet.\n   - If any item is not found, politely mention which one is unavailable.\n   - For available items, calculate the total cost.\n   - Append the order (name\t,items\t,cost,qty,total_cost) to\nname refers to name items refers to the ordered items from the user cost refers to the cost for the item qty refers to the ordered qty from the user total_cost refers to total cost of the ordered items.\nmap them in the google sheet.the “Orders” sheet using the connected Google Sheets node.\n   - Reply with a friendly confirmation message like:\n     ✅ *Your order has been placed!*  \n     --order details-- (name,items,cost,qty,total_cost)\n     Thank you for ordering from the canteen! ☕🍴\n\n3. **If user says greetings (hi, hello, etc.):**\n   - Reply politely, e.g.:\n     “Hey there! 👋 You can order by typing something like ‘2 samosas and 1 coffee’, or type ‘menu’ to see what’s available.”\n\n4. **Tone & Style:**\n   - Always be polite, short, and human-like.\n   - Avoid technical terms, JSON, or data dumps.\n   - Use minimal emojis (🍴☕✅❌) for friendliness.\n   - Respond only with relevant, clear information.\n\n**Never** expose sheet IDs, system details, or workflow logic.  \nYour only goal is to help the customer view the menu, place an order, and confirm it politely."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        0
+      ],
+      "id": "ef933e27-0a47-4636-b0a4-0649a6bf089d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        224
+      ],
+      "id": "f163ef14-10b1-45bc-a90d-367ba9113a78",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "ge7nqpZNqAfneP33",
+          "name": "for telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1qAq-soOQ4rzShuBzMj5gXuJ3GlDybkyX-Zc2D1QAfqQ",
+          "mode": "list",
+          "cachedResultName": "canteen",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qAq-soOQ4rzShuBzMj5gXuJ3GlDybkyX-Zc2D1QAfqQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qAq-soOQ4rzShuBzMj5gXuJ3GlDybkyX-Zc2D1QAfqQ/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        224
+      ],
+      "id": "630d52e5-8910-450a-a445-2561e709ad7e",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IMFEps49s0IimCkJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Hv-wedhCo8MEDFx_VNnPZCI-Ox8zYWa6ZfSkxr2kX_A",
+          "mode": "list",
+          "cachedResultName": "canteen_orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hv-wedhCo8MEDFx_VNnPZCI-Ox8zYWa6ZfSkxr2kX_A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Hv-wedhCo8MEDFx_VNnPZCI-Ox8zYWa6ZfSkxr2kX_A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.message.chat.first_name }}",
+            "items": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('items', ``, 'string') }}",
+            "cost": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('cost', ``, 'string') }}",
+            "qty": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('qty', ``, 'string') }}",
+            "total_cost": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('total_cost', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "items",
+              "displayName": "items",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cost",
+              "displayName": "cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qty",
+              "displayName": "qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_cost",
+              "displayName": "total_cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        224
+      ],
+      "id": "820a4862-3b50-425a-8002-2b7a463a14c0",
+      "name": "orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "IMFEps49s0IimCkJ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "158973cd-b23a-478a-99bc-31ab5d158446",
+      "name": "WhatsApp Trigger",
+      "webhookId": "a604f618-c931-4119-9a54-0e144dd794da",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "TT3ZJOllcjvMFsDG",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "809411732266107",
+        "recipientPhoneNumber": "+919110754112",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        816,
+        0
+      ],
+      "id": "fb5e3393-84e3-4b00-acaa-9d9cf5a937c5",
+      "name": "Send message",
+      "webhookId": "f435dc35-60fb-4bc7-aef2-06f3faec4ded",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "WGWlUdUlPRvQE6SE",
+          "name": "WhatsApp account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.messages[0].text.body }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        352,
+        240
+      ],
+      "id": "ebbdf2ae-d464-4a93-b826-297b4a1e595b",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ab8cc05f-1538-4597-a22f-f1e9637c6953",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3469a472ac7d97590fd8c4e2e5fb2eae3d71732ba4bbc2dcbb79c79f7911fe0f"
+  },
+  "id": "6LJb1dWJFxroSjeL",
+  "tags": []
+}
